@@ -14,20 +14,19 @@ foreach ($segment in $rawContent.segments) {
     if ($segment.hits) {
         $optimizedSegmentHits = $segment.hits | ForEach-Object {
             
-            # Icon hamesha images array ka pehla (aur aksar sirf) link hota hai
+            # Yahan hum check kar rahe hain ke images array mein kam az kam 2 links hon
             $iconLink = if ($_.images.Count -ge 1) { $_.images[0] } else { $null }
+            $posterLink = if ($_.images.Count -ge 2) { $_.images[1] } else { $null }
 
             [PSCustomObject]@{
-                id              = $_.id
-                slug            = $_.slug
-                title           = $_.title
-                description     = $_.description
-                howToPlayText   = $_.howToPlayText
-                gameURL         = $_.gameURL
-                playgamaGameUrl = $_.playgamaGameUrl
-                # Sirf icon link ko array format mein rakha ja raha hai
-                images          = @($iconLink)
-                inGamePurchases = $_.inGamePurchases
+                title   = $_.title
+                gameURL = $_.gameURL
+                genres  = $_.genres
+                # Images ko clean object format mein convert kar rahe hain
+                images  = @{
+                 poster  = $iconLink
+                    icon = $posterLink
+                }
             }
         }
         $allOptimizedHits += $optimizedSegmentHits
@@ -44,11 +43,11 @@ if ($allOptimizedHits.Count -gt 0) {
 
     # 4. JSON mein convert aur save
     $finalJson = $finalObject | ConvertTo-Json -Depth 10
-    $finalJson | Set-Content "games_final_lite.json" -Encoding UTF8
+    $finalJson | Set-Content "psgames.json" -Encoding UTF8
 
     # --- PERFORMANCE STATS ---
     $oldSize = (Get-Item "games.json").Length / 1MB
-    $newSize = (Get-Item "games_final_lite.json").Length / 1MB
+    $newSize = (Get-Item "psgames.json").Length / 1MB
     $percentSaved = (($oldSize - $newSize) / $oldSize) * 100
 
     Write-Host "`n==========================================" -ForegroundColor Magenta
